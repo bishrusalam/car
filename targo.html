@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Targo — Swift and Simple Transport</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Rubik', sans-serif;
+      background: #000;
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── VIDEO BACKGROUND ── */
+    .hero {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 1;
+      z-index: 0;
+    }
+
+    /* ── CONTENT LAYER ── */
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 0 64px;
+    }
+
+    /* ── NAV ── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 0 20px;
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .logo-wordmark {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: rgba(255, 255, 255, 0.75);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: #fff; }
+
+    /* ── CLIP-PATH BUTTONS ── */
+    .clip-btn {
+      clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 11px 100%, 0 calc(100% - 11px));
+      border: none;
+      cursor: pointer;
+      font-family: 'Rubik', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: opacity 0.2s, transform 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      outline: none;
+    }
+
+    .clip-btn:hover { opacity: 0.85; }
+    .clip-btn:active { transform: scale(0.97); }
+
+    .btn-red {
+      background: #EE3F2C;
+      color: #fff;
+      padding: 10px 20px;
+    }
+
+    .btn-red-lg {
+      background: #EE3F2C;
+      color: #fff;
+      padding: 15px 30px;
+      font-size: 14px;
+    }
+
+    .btn-white {
+      background: #fff;
+      color: #000;
+      padding: 13px 22px;
+      font-size: 13px;
+    }
+
+    /* ── HERO BODY ── */
+    .hero-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding-top: 52px;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #EE3F2C;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow-line {
+      display: block;
+      width: 26px;
+      height: 1.5px;
+      background: #EE3F2C;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 64px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.04em;
+      line-height: 0.97;
+      color: #fff;
+      margin-bottom: 36px;
+      max-width: 580px;
+    }
+
+    /* ── BOTTOM GLASS CARD ── */
+    .hero-bottom {
+      padding-bottom: 40px;
+      margin-top: auto;
+    }
+
+    .glass-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      padding: 16px 24px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 3px;
+
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.13) 0%,
+        rgba(255, 255, 255, 0.04) 60%,
+        rgba(255, 255, 255, 0.08) 100%
+      );
+      backdrop-filter: blur(40px) saturate(180%);
+      -webkit-backdrop-filter: blur(40px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+        0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -15%;
+      width: 55%;
+      height: 180%;
+      background: linear-gradient(
+        108deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        transparent 55%
+      );
+      pointer-events: none;
+    }
+
+    .glass-icon {
+      width: 42px;
+      height: 42px;
+      background: #EE3F2C;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+
+    .glass-icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: #fff;
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .glass-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-right: 20px;
+    }
+
+    .glass-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .glass-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .hero-content { padding: 0 32px; }
+      h1 { font-size: 42px; }
+      .nav-links { display: none; }
+      .glass-card { flex-wrap: wrap; gap: 14px; }
+      .glass-text { margin-right: 0; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-content { padding: 0 20px; }
+      h1 { font-size: 36px; }
+      .btn-red-lg { padding: 13px 22px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+
+<section class="hero">
+
+  <!-- Video Background -->
+  <video class="hero-video" autoplay muted loop playsinline>
+    <source
+      src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260227_042027_c4b2f2ea-1c7c-4d6e-9e3d-81a78063703f.mp4"
+      type="video/mp4"
+    />
+  </video>
+
+  <div class="hero-content">
+
+    <!-- ── NAV ── -->
+    <nav>
+      <a class="logo" href="#">
+        <!-- Abstract SVG Logo Mark -->
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="13" height="13" fill="#EE3F2C"/>
+          <rect x="19" y="2" width="13" height="13" fill="white" opacity="0.75"/>
+          <rect x="2" y="19" width="13" height="13" fill="white" opacity="0.38"/>
+          <rect x="19" y="19" width="13" height="13" fill="#EE3F2C" opacity="0.55"/>
+        </svg>
+        <span class="logo-wordmark">Targo</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#">Home</a></li>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Contact Us</a></li>
+      </ul>
+
+      <button class="clip-btn btn-red">Contact Us</button>
+    </nav>
+
+    <!-- ── HERO BODY ── -->
+    <div class="hero-body">
+      <div class="eyebrow">
+        <span class="eyebrow-line"></span>
+        Logistics Redefined
+      </div>
+
+      <h1>
+        Swift and<br>
+        Simple<br>
+        Transport
+      </h1>
+
+      <button class="clip-btn btn-red-lg">Get Started</button>
+    </div>
+
+    <!-- ── CONSULTATION CARD ── -->
+    <div class="hero-bottom">
+      <div class="glass-card">
+
+        <div class="glass-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.35 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 5.55 5.55l.96-.96a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 21 15.4l.92-.48z"/>
+          </svg>
+        </div>
+
+        <div class="glass-text">
+          <span class="glass-label">Free Offer</span>
+          <span class="glass-title">Book a Free Consultation</span>
+        </div>
+
+        <button class="clip-btn btn-white">Book a Call</button>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</body>
+</html>
